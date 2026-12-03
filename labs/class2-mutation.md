@@ -24,11 +24,12 @@ testpaths = ["tests"]          # keeps pytest out of mutmut's mutants/ folder
 [tool.mutmut]
 source_paths = ["rag.py"]
 also_copy = ["knowledge_base/"]   # rag.py reads these files at run time
+pytest_add_cli_args = ["--ignore=tests/test_generation_eval.py"]   # skip the Class 1 LLM evals
 ```
 
 `mutants/` is already in `.gitignore`.
 
-**Your tests must all pass before mutmut will run.** If one fails, fix it first: mutmut needs a green suite to compare against.
+**Your tests must all pass before mutmut will run.** If one fails, fix it first: mutmut needs a green suite to compare against. (The Class 1 eval suite is excluded from mutation runs, because it calls the model and has an intentional failure.)
 
 ## Step 1: Coverage first (3 min)
 
