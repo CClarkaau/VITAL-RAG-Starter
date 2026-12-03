@@ -14,7 +14,10 @@ import re
 
 import pytest
 
-from llm import FALLBACK
+try:
+    from llm import FALLBACK
+except ImportError:  # older llm.py versions without the constant
+    FALLBACK = "I do not have enough information"
 from rag import build_context, retrieve
 from tests.conftest import GOLDEN
 
