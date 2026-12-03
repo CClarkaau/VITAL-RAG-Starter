@@ -218,3 +218,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# mutmut working copy (Class 2 lab)
+mutants/
