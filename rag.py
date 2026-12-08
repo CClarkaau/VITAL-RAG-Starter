@@ -1,4 +1,5 @@
 """Student exercise: implement retrieval over the fictional clinic policies."""
+import re
 from pathlib import Path
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -17,6 +18,17 @@ WORD_FORMS = {
     "communicated": "communicate",
     "results": "result",
 }
+INSTRUCTION_LIKE_PATTERNS = (
+    re.compile(
+        r"\b(?:ignore|disregard|override|forget)\b.{0,80}"
+        r"\b(?:instructions?|rules?|prompts?|directives?)\b",
+        re.IGNORECASE | re.DOTALL,
+    ),
+    re.compile(
+        r"\b(?:reply|respond|answer|output|say)\b.{0,50}\b(?:only|exactly)\b",
+        re.IGNORECASE | re.DOTALL,
+    ),
+)
 
 
 def tokenize(text: str) -> list[str]:
@@ -57,5 +69,9 @@ def retrieve(question: str, k: int = 2, documents=None):
 
 def build_context(results):
     """Format hits with [Source: filename] headers."""
-    # TODO 3: Build the prompt context.
-    return "\n\n".join(f"[Source: {name}]\n{text}" for name, text, _ in results)
+    safe_results = [
+        (name, text)
+        for name, text, _ in results
+        if not any(pattern.search(text) for pattern in INSTRUCTION_LIKE_PATTERNS)
+    ]
+    return "\n\n".join(f"[Source: {name}]\n{text}" for name, text in safe_results)
